@@ -406,12 +406,16 @@ body.saliendo .pie { opacity: 0; transition: opacity 0.25s; }
   .cab__wa { display: none; }
   .cab__menu {
     display: block;
-    width: 40px; height: 36px;
-    padding: 10px 7px;
+    width: 44px; height: 40px;
+    padding: 12px 9px;
     background: none;
-    border: 1px solid var(--linea);
+    border: 1px solid rgba(242,239,233,.28);
     border-radius: 4px;
+    margin-left: auto;           /* a la derecha del todo, como pidió el socio */
   }
+  /* el logo, un poco más grande en el teléfono */
+  .cab__marca img { height: 40px; max-width: 62vw; }
+  .cab { padding-top: 14px; padding-bottom: 14px; }
   .cab__menu i { display: block; height: 1px; background: var(--hueso); margin: 5px 0; }
 
   .sec { padding-bottom: calc(var(--aire) + 20px); }
