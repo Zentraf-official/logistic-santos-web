@@ -291,6 +291,36 @@ function parallaxHeroe() {
   aplicar();
 }
 
+/* ═══════════════════ SELECTOR DE IDIOMA ═════════════════════════════
+   Un botón con el idioma actual; al tocarlo se despliegan los otros.
+   Se cierra al elegir, al tocar fuera y con Escape.
+   ═════════════════════════════════════════════════════════════════════ */
+function selectorIdioma() {
+  const caja = document.querySelector(".idioma");
+  if (!caja) return;
+  const boton = caja.querySelector(".idioma__boton");
+
+  const cerrar = () => {
+    delete caja.dataset.abierto;
+    boton?.setAttribute("aria-expanded", "false");
+  };
+
+  boton?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const abierto = caja.hasAttribute("data-abierto");
+    if (abierto) { cerrar(); return; }
+    caja.setAttribute("data-abierto", "");
+    boton.setAttribute("aria-expanded", "true");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!caja.contains(e.target)) cerrar();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cerrar();
+  });
+}
+
 /* ─────────────────────────── arranque ───────────────────────────────── */
 document.addEventListener("DOMContentLoaded", () => {
   contacto();
@@ -300,6 +330,7 @@ document.addEventListener("DOMContentLoaded", () => {
   palabraAPalabra();
   portada();
   parallaxHeroe();
+  selectorIdioma();
   scrollSuave();
   transicionSVG();
   entradaPortada();
