@@ -1,0 +1,464 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Logistic Santos Transport · comportamiento
+   Sin dependencias. Mapa de Europa con Zúrich en el centro, transición de
+   página, menú móvil y apariciones. Todo configurable arriba.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const CONFIG = {
+  // PENDIENTE DEL CLIENTE: número en formato internacional sin espacios (+41791234567).
+  // Mientras esté vacío, los botones de WhatsApp avisan en vez de abrir un chat roto.
+  whatsapp: "",
+  telefono: "",
+  mensaje: "Hola, me gustaría pedir presupuesto para una mudanza.",
+};
+
+
+/* ───────────────────────────── enlaces de contacto ──────────────────── */
+function contacto() {
+  const wa = CONFIG.whatsapp
+    ? "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(CONFIG.mensaje)
+    : "";
+
+  document.querySelectorAll("[data-wa]").forEach((el) => {
+    if (wa) {
+      el.href = wa;
+      el.target = "_blank";
+      el.rel = "noopener";
+    } else {
+      el.href = "contacto.html";
+      el.title = "Pendiente del número de WhatsApp del cliente";
+    }
+  });
+
+  document.querySelectorAll("[data-tel]").forEach((el) => {
+    if (CONFIG.telefono) el.href = "tel:" + CONFIG.telefono;
+    else {
+      el.href = "contacto.html";
+      el.title = "Pendiente del teléfono del cliente";
+    }
+  });
+}
+
+/* ───────────────────────────── transición de página ─────────────────── */
+function transicion() {
+  const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // entrada
+  if (!reducido && !sessionStorage.getItem("sin-cortina")) {
+    document.body.classList.add("entrando");
+    setTimeout(() => document.body.classList.remove("entrando"), 700);
+  }
+  sessionStorage.removeItem("sin-cortina");
+
+  // salida al pulsar un enlace interno
+  document.querySelectorAll("a[data-nav]").forEach((a) => {
+    a.addEventListener("click", (ev) => {
+      const url = a.getAttribute("href");
+      if (!url || url.startsWith("http") || ev.metaKey || ev.ctrlKey || reducido) return;
+      ev.preventDefault();
+      document.body.classList.add("saliendo");
+      setTimeout(() => { window.location.href = url; }, 560);
+    });
+  });
+
+  // si se vuelve con el botón atrás, no se repite la cortina
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      document.body.classList.remove("entrando", "saliendo");
+      sessionStorage.setItem("sin-cortina", "1");
+    }
+  });
+}
+
+/* ───────────────────────────── cabecera y menú ──────────────────────── */
+function cabecera() {
+  const cab = document.querySelector(".cab");
+  const boton = document.getElementById("menu");
+  const nav = document.querySelector(".cab__nav");
+  if (!cab) return;
+
+  const revisar = () => cab.classList.toggle("solida", window.scrollY > 40);
+  revisar();
+  window.addEventListener("scroll", revisar, { passive: true });
+
+  if (boton && nav) {
+    boton.addEventListener("click", () => {
+      const abierto = nav.classList.toggle("abierto");
+      boton.setAttribute("aria-expanded", abierto ? "true" : "false");
+      document.body.classList.toggle("menu-abierto", abierto);
+    });
+    nav.querySelectorAll("a").forEach((a) =>
+      a.addEventListener("click", () => {
+        nav.classList.remove("abierto");
+        document.body.classList.remove("menu-abierto");
+        boton.setAttribute("aria-expanded", "false");
+      })
+    );
+  }
+}
+
+/* ───────────────────────────── apariciones ──────────────────────────── */
+function revelar() {
+  const objetivos = document.querySelectorAll(
+    ".sec__cab, .lista li, .tres article, .hueco, .banda > *, .pie__cols > div"
+  );
+  objetivos.forEach((el) => el.classList.add("rv"));
+
+  if (!("IntersectionObserver" in window)) {
+    objetivos.forEach((el) => el.classList.add("in"));
+    return;
+  }
+  const obs = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add("in");
+        obs.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+  objetivos.forEach((el) => obs.observe(el));
+}
+
+
+
+/* ───────────────────────────── el camión avanza al bajar ─────────────────
+   Se desplaza hacia la derecha conforme la banda entra en pantalla: es el gesto
+   de "el camión se va" sin animación de fotogramas ni vídeo. */
+function camionAvanza() {
+  const banda = document.getElementById("bandaCamion");
+  const img = banda && banda.querySelector(".camion__img");
+  if (!banda || !img) return;
+  const mover = () => {
+    const r = banda.getBoundingClientRect();
+    const alto = window.innerHeight;
+    if (r.bottom < 0 || r.top > alto) return;
+    const avance = Math.min(1, Math.max(0, (alto - r.top) / (alto + r.height)));
+    img.style.transform = "translateX(" + (-6 + avance * 14).toFixed(2) + "%)";
+  };
+  mover();
+  window.addEventListener("scroll", mover, { passive: true });
+  window.addEventListener("resize", mover);
+}
+
+/* ───────────────────────────── el titular entra palabra a palabra ───────
+   Visto en la web de referencia: el texto no se funde, se desliza por palabras
+   desde detrás de una máscara. Se aplica a los títulos de sección al llegar. */
+function palabraAPalabra() {
+  const titulos = document.querySelectorAll(".sec__t");
+  titulos.forEach((t) => {
+    if (t.querySelector(".palabra")) return;
+    const trozos = t.innerHTML.split(/(<br\s*\/?>)/i);
+    t.innerHTML = trozos.map((trozo) => {
+      if (/^<br/i.test(trozo)) return trozo;
+      return trozo.replace(/(\S+)/g, '<span class="palabra"><span>$1</span></span>');
+    }).join("");
+  });
+
+  const observa = (el) => {
+    el.querySelectorAll(".palabra > span").forEach((s, i) => {
+      s.style.transitionDelay = (i * 0.055).toFixed(3) + "s";
+    });
+  };
+  titulos.forEach(observa);
+
+  if (!("IntersectionObserver" in window)) {
+    titulos.forEach((t) => t.classList.add("entrado"));
+    return;
+  }
+  const obs = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add("entrado");
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.25 });
+  titulos.forEach((t) => obs.observe(t));
+}
+
+/* ───────────────────────────── el cielo que cambia al bajar ─────────────
+   El panel de portada está clavado (position: sticky) y dentro cambia el cielo.
+   Se interpola el color con el progreso del recorrido: noche → azul → amanecer.
+   Es el gesto de la web que clonamos, hecho con canvas y sin librerías. */
+function cielo() {
+  const lienzo = document.getElementById("cielo");
+  const envoltorio = document.getElementById("heroWrap");
+  if (!lienzo || !envoltorio) return;
+  const ctx = lienzo.getContext("2d");
+
+  const PARADAS = [
+    { p: 0.00, arriba: [10, 10, 11],  abajo: [5, 8, 31] },
+    { p: 0.40, arriba: [5, 8, 31],    abajo: [0, 22, 203] },
+    { p: 0.78, arriba: [0, 22, 203],  abajo: [20, 74, 170] },
+    { p: 1.00, arriba: [20, 74, 170], abajo: [43, 110, 190] },
+  ];
+
+  function mezcla(a, b, t) {
+    return [Math.round(a[0] + (b[0] - a[0]) * t),
+            Math.round(a[1] + (b[1] - a[1]) * t),
+            Math.round(a[2] + (b[2] - a[2]) * t)];
+  }
+
+  function color(p) {
+    for (let i = 0; i < PARADAS.length - 1; i++) {
+      const a = PARADAS[i], b = PARADAS[i + 1];
+      if (p >= a.p && p <= b.p) {
+        const t = (p - a.p) / (b.p - a.p);
+        return { arriba: mezcla(a.arriba, b.arriba, t), abajo: mezcla(a.abajo, b.abajo, t) };
+      }
+    }
+    const u = PARADAS[PARADAS.length - 1];
+    return { arriba: u.arriba, abajo: u.abajo };
+  }
+
+  let w = 0, h = 0;
+
+  function medir() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = lienzo.clientWidth; h = lienzo.clientHeight;
+    lienzo.width = w * dpr; lienzo.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function progreso() {
+    const r = envoltorio.getBoundingClientRect();
+    const recorrido = envoltorio.offsetHeight - window.innerHeight;
+    if (recorrido <= 0) return 0;
+    return Math.min(1, Math.max(0, -r.top / recorrido));
+  }
+
+  function pintar() {
+    const p = progreso();
+    const c = color(p);
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "rgb(" + c.arriba.join(",") + ")");
+    g.addColorStop(1, "rgb(" + c.abajo.join(",") + ")");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // el degradado azul→blanco, atado al scroll. Al final TODO se aclara: en su vídeo
+    // la portada termina blanca, no azul. Por eso los cuatro colores dependen del progreso.
+    if (p > 0) {
+      const mez = (a, b, t) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")";
+      const cima   = mez([5, 8, 31],   [201, 222, 242], p);
+      const alto   = mez([0, 12, 90],  [170, 205, 235], p);
+      const medio  = mez([0, 22, 203], [238, 245, 252], Math.min(1, p * 1.15));
+      const base   = mez([60, 120, 200], [255, 255, 255], Math.min(1, p * 1.4));
+      const g2 = ctx.createLinearGradient(0, h, 0, 0);
+      g2.addColorStop(0, base);
+      g2.addColorStop(0.4, medio);
+      g2.addColorStop(0.75, alto);
+      g2.addColorStop(1, cima);
+      ctx.globalAlpha = Math.min(1, p * 2.2);
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = 1;
+    }
+
+    // halo de luz que sube con el progreso
+    const halo = ctx.createRadialGradient(w / 2, h * (1.15 - p * 0.5), 0, w / 2, h * (1.15 - p * 0.5), h * 0.9);
+    halo.addColorStop(0, "rgba(207,227,242," + (0.12 + p * 0.5).toFixed(3) + ")");
+    halo.addColorStop(1, "rgba(207,227,242,0)");
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, w, h);
+
+    // el texto cambia de color con el cielo: blanco arriba, azul marino abajo.
+    // Sin esto, el titular blanco desaparece sobre el cielo claro (fallo visto el 01.12).
+    document.documentElement.style.setProperty("--prog", p.toFixed(3));
+
+    // la letra se desvanece mientras el blanco sube: así no queda texto claro sobre fondo claro
+    const opacidad = p < 0.55 ? 1 : Math.max(0, 1 - (p - 0.55) / 0.28);
+    document.documentElement.style.setProperty("--hero-op", opacidad.toFixed(3));
+    // se queda claro todo el recorrido: el cielo ya no se aclara, así que no hace falta invertir
+    const mezcla = 0; const desde = [242, 239, 233], hasta = [20, 22, 28];
+    const rgb = desde.map((v, i) => Math.round(v + (hasta[i] - v) * mezcla)).join(",");
+    document.documentElement.style.setProperty("--tinta-heroe", "rgb(" + rgb + ")");
+    document.documentElement.style.setProperty("--tinta-heroe-suave",
+      "rgba(" + rgb + "," + (0.72 - mezcla * 0.12).toFixed(2) + ")");
+    document.documentElement.style.setProperty("--acento-heroe",
+      mezcla > 0.5 ? "#0016cb" : "#4d66ff");
+    window.__progresoPortada = p;
+  }
+
+  medir(); pintar();
+  window.addEventListener("scroll", pintar, { passive: true });
+  window.addEventListener("resize", () => { medir(); pintar(); });
+}
+
+/* ───────────────────────────── el mapa ──────────────────────────────── */
+function mapa() {
+  const lienzo = document.getElementById("mapa");
+  if (!lienzo) return;
+  const ctx = lienzo.getContext("2d");
+
+  // Suiza en el centro; cada destino con su ángulo y distancia relativa
+  const DESTINOS = [
+    { n: "ALEMANIA", ang: -1.32, dist: 0.74 },
+    { n: "FRANCIA",      ang: -2.42, dist: 0.82 },
+    { n: "AUSTRIA",  ang: -0.34, dist: 0.66 },
+    { n: "ITALIA",      ang:  0.42, dist: 0.80 },
+    { n: "ESPAÑA",      ang: -2.95, dist: 0.92 },
+  ];
+
+  let w, h, cx, cy, R, puntos = [], anim = null;
+  const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function medir() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = lienzo.clientWidth;
+    h = lienzo.clientHeight;
+    lienzo.width = w * dpr;
+    lienzo.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = w / 2;
+    cy = h / 2;
+    R = Math.min(w, h) * 0.46;
+
+    // retícula de puntos tenue: simula el continente sin dibujar fronteras
+    puntos = [];
+    const paso = Math.max(13, w / 34);
+    for (let x = 0; x < w; x += paso) {
+      for (let y = 0; y < h; y += paso) {
+        const dx = x - cx, dy = y - cy;
+        const d = Math.sqrt(dx * dx + dy * dy) / R;
+        if (d < 1.06) puntos.push({ x, y, a: 0.05 + (1 - d) * 0.16 });
+      }
+    }
+  }
+
+  function puntoEn(destino, t) {
+    // arco cuadrático entre Zúrich y el destino; t va de 0 a 1
+    const ax = cx, ay = cy;
+    const bx = cx + Math.cos(destino.ang) * R * destino.dist;
+    const by = cy + Math.sin(destino.ang) * R * destino.dist;
+    const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    const perp = destino.ang + Math.PI / 2;
+    const curvatura = 0.34 * Math.hypot(bx - ax, by - ay);
+    const qx = mx + Math.cos(perp) * curvatura;
+    const qy = my + Math.sin(perp) * curvatura;
+    const u = 1 - t;
+    return {
+      x: u * u * ax + 2 * u * t * qx + t * t * bx,
+      y: u * u * ay + 2 * u * t * qy + t * t * by,
+      bx, by, qx, qy,
+    };
+  }
+
+  function pintar(t) {
+    ctx.clearRect(0, 0, w, h);
+
+    const env = document.getElementById("heroWrap");
+    let p = 0;
+    if (env) {
+      const recorrido = env.offsetHeight - window.innerHeight;
+      if (recorrido > 0) p = Math.min(1, Math.max(0, -env.getBoundingClientRect().top / recorrido));
+    }
+    window.__progresoPortada = p;
+
+    // retícula
+    for (const p of puntos) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(12,16,40," + (p.a * 0.55).toFixed(3) + ")";
+      ctx.fill();
+    }
+
+    // arcos
+    ctx.lineWidth = 1;
+    for (const d of DESTINOS) {
+      const a = puntoEn(d, 0);
+      const b = puntoEn(d, 1);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(b.qx, b.qy, b.bx, b.by);
+      ctx.strokeStyle = "rgba(0,22,203,0.55)";
+      ctx.stroke();
+    }
+
+    // puntos que viajan
+    if (!reducido) {
+      DESTINOS.forEach((d, i) => {
+        for (let k = 0; k < 3; k++) {
+          const fase = (t / (2600 + i * 340) + k / 3) % 1;
+          const viaje = fase < 0.5 ? fase * 2 : (1 - fase) * 2; // ida y vuelta
+          const p = puntoEn(d, viaje);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = "#4d66ff";
+          ctx.fill();
+        }
+      });
+    }
+
+    // etiquetas de país
+    ctx.font = "600 " + Math.max(9, Math.round(w * 0.019)) + "px ui-monospace, Menlo, monospace";
+    ctx.textBaseline = "middle";
+    for (const d of DESTINOS) {
+      const b = puntoEn(d, 1);
+      const et = d.n;
+      const an = ctx.measureText(et).width;
+      // se colocan mirando al centro del círculo, para que no las corte el borde
+      const haciaDentro = Math.cos(d.ang) > 0 ? -an - 12 : 12;
+      const bx = b.bx + haciaDentro;
+      const by = b.by;
+      ctx.beginPath();
+      ctx.arc(b.bx, b.by, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(12,16,40,0.72)";
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.62)";
+      ctx.strokeText(et, bx, by);
+      ctx.fillStyle = "rgba(10,14,30,0.88)";
+      ctx.fillText(et, bx, by);
+    }
+
+    // Suiza
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = "#0016cb";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10 + (reducido ? 0 : Math.sin(t / 600) * 1.6), 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(0,22,203,0.45)";
+    ctx.stroke();
+    ctx.font = "700 " + Math.max(10, Math.round(w * 0.022)) + "px ui-monospace, Menlo, monospace";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(255,255,255,0.66)";
+    ctx.strokeText("SUIZA", cx + 16, cy);
+    ctx.fillStyle = "rgba(10,14,30,0.92)";
+    ctx.fillText("SUIZA", cx + 16, cy);
+
+    if (!reducido) anim = requestAnimationFrame(pintar);
+  }
+
+  medir();
+  pintar(0);
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(anim);
+    medir();
+    pintar(performance.now());
+  });
+}
+
+/* ───────────────────────────── arranque ─────────────────────────────── */
+document.addEventListener("DOMContentLoaded", () => {
+  contacto();
+  transicion();
+  cabecera();
+  revelar();
+  mapa();
+  cielo();
+  palabraAPalabra();
+  camionAvanza();
+  document.querySelectorAll("[data-wa]").forEach((el) => {
+    if (!CONFIG.whatsapp) el.title = "Pendiente del número de WhatsApp del cliente";
+  });
+  requestAnimationFrame(() => document.body.classList.add("listo"));
+
+  // Red de seguridad: si a los 3 segundos algo no se ha revelado, se muestra.
+  setTimeout(() => {
+    document.body.classList.add("listo");
+    document.querySelectorAll(".rv").forEach((el) => el.classList.add("in"));
+    if (document.querySelectorAll(".rv.in").length === 0) document.body.classList.add("respaldo");
+  }, 3000);
+});
