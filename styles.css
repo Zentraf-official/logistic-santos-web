@@ -728,12 +728,7 @@ body.respaldo .rv { opacity: 1 !important; transform: none !important; }
 }
 .inicio .inicio-texto { position: relative; z-index: 3; }
 
-@media (max-width: 900px) {
-  .orbit-globo { width: 100%; height: 50%; top: auto; bottom: 0; }
-  .orbit-globo iframe { width: 130%; height: 130%; }
-  .inicio { align-items: flex-start; }
-  .inicio .inicio-texto { padding-top: 10vh; padding-bottom: 48vh; }
-}
+
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1194,3 +1189,48 @@ body { background: var(--hueso-claro); }
 
 @media (max-width: 980px) { .servicios { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 620px) { .servicios { grid-template-columns: 1fr; } }
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   HÉROE EN MÓVIL · arreglado el 08.12.2026
+   Antes tenía 48vh de relleno inferior y el titular se salía por arriba:
+   en el teléfono solo se veía la foto.
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 760px) {
+  .inicio--foto {
+    height: auto;
+    min-height: 100svh;
+    align-items: stretch;
+    display: flex;
+  }
+  .inicio .inicio-texto,
+  .inicio--foto .inicio-texto {
+    height: auto;
+    width: 100%;
+    max-width: 100%;
+    justify-content: flex-end;
+    padding: 96px var(--pad) clamp(96px, 16vw, 130px);   /* aire sobre la barra fija inferior */
+    margin: 0;
+  }
+  .inicio-t {
+    font-size: clamp(1.72rem, 7.5vw, 2.55rem) !important;   /* cabe en 3 líneas sin huérfanas */
+    line-height: 1.03;
+    letter-spacing: -.03em;
+  }
+  .inicio .linea { overflow: hidden; }
+  .inicio-p {
+    font-size: .95rem;
+    line-height: 1.5;
+    margin-top: 18px;
+    max-width: 34ch;
+  }
+  .inicio-etq { font-size: .58rem; letter-spacing: .14em; margin-bottom: 14px; }
+  .inicio-acc { margin-top: 24px; gap: 12px; flex-wrap: wrap; }
+  .inicio-acc .btn { padding: 15px 24px; font-size: .82rem; }
+  /* el velo, en vertical y más fuerte: la foto manda pero el texto se lee */
+  .inicio-velo {
+    background:
+      linear-gradient(180deg, rgba(30,8,7,.86) 0%, rgba(30,8,7,.55) 32%, rgba(30,8,7,.72) 68%, rgba(24,6,5,.94) 100%) !important;
+  }
+  .inicio-foto { background-position: 62% 42%; }
+}
