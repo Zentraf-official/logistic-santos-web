@@ -1234,3 +1234,18 @@ body { background: var(--hueso-claro); }
   }
   .inicio-foto { background-position: 62% 42%; }
 }
+
+
+/* sobre la banda vino, el botón claro tenía texto vino sobre vino: invisible.
+   Aquí va dorado con texto oscuro, que es el CTA de la marca. */
+.banda .btn,
+.banda .btn--claro {
+  background: var(--oro);
+  color: #1a1206;
+  border-color: transparent;
+  font-weight: 500;
+}
+.banda .btn:hover,
+.banda .btn--claro:hover {
+  background: var(--oro-claro);
+}

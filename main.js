@@ -153,14 +153,19 @@ function portada() {
     const recorrido = Math.max(1, envoltorio.offsetHeight - window.innerHeight);
     const p = Math.min(1, Math.max(0, -envoltorio.getBoundingClientRect().top / recorrido));
 
-    // las líneas no se arrastran con el scroll: se van de golpe al pasar el umbral,
-    // con la curva y el retardo copiados de su CSS (0,6 s · 20 ms por línea)
-    seccion.classList.toggle("fuera", p > 0.38);
+    // regla de seguridad (08.12.2026): si el héroe está a la vista, la clase
+    // «fuera» NO puede quedarse puesta. Antes, al subir, el texto no volvía.
+    const arriba = envoltorio.getBoundingClientRect().top > -80;
+    seccion.classList.toggle("fuera", !arriba && p > 0.38);
   }
 
   calcular();
   if (!reducido) window.addEventListener("scroll", calcular, { passive: true });
   window.addEventListener("resize", calcular);
+  // al volver con el botón atrás, al recuperar foco o al girar el móvil
+  window.addEventListener("pageshow", calcular);
+  window.addEventListener("focus", calcular);
+  document.addEventListener("visibilitychange", calcular);
 }
 
 
