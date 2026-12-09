@@ -6,7 +6,7 @@
 <title>Logistic Santos Transport · Mudanzas en Suiza y desde Europa</title>
 <meta name="description" content="Mudanzas, montaje y limpieza en Suiza. Te acompañamos desde la primera caja hasta las llaves del piso nuevo. Hablamos español.">
 <script>document.documentElement.classList.add("js");</script>
-<link rel="stylesheet" href="styles.css?v=1796819080">
+<link rel="stylesheet" href="styles.css?v=1796819298">
 
   <!-- al compartir por WhatsApp o redes -->
   <meta property="og:type" content="website">
@@ -23,6 +23,25 @@
   <meta name="twitter:title" content="Logistic Santos Transport · Mudanzas en Zúrich y desde Europa">
   <meta name="twitter:description" content="Mudanzas en Suiza y desde toda Europa. Embale, montaje, transporte y limpieza final con un precio cerrado por escrito. Hablamos español.">
   <meta name="twitter:image" content="https://zentraf-official.github.io/logistic-santos-web/assets/compartir.jpg">
+<script>
+/* El idioma del dispositivo manda. Si no es ninguno de los que hablamos,
+   se entra en alemán, que es el idioma de Zúrich.
+   La elección manual del visitante se recuerda y no se pisa. */
+(function () {
+  try {
+    var elegido = localStorage.getItem("idioma");
+    if (elegido) return;                       // ya eligió a mano
+    var nav = (navigator.language || navigator.userLanguage || "de").slice(0, 2).toLowerCase();
+    var destino = nav === "es" ? "" : nav === "en" ? "en/" : nav === "it" ? "it/" : "de/";
+    if (destino) location.replace(destino);
+  } catch (e) {}
+})();
+</script>
+  <link rel="alternate" hreflang="es" href="https://zentraf-official.github.io/logistic-santos-web/">
+  <link rel="alternate" hreflang="de" href="https://zentraf-official.github.io/logistic-santos-web/de/">
+  <link rel="alternate" hreflang="en" href="https://zentraf-official.github.io/logistic-santos-web/en/">
+  <link rel="alternate" hreflang="it" href="https://zentraf-official.github.io/logistic-santos-web/it/">
+  <link rel="alternate" hreflang="x-default" href="https://zentraf-official.github.io/logistic-santos-web/de/">
 </head>
 <body>
 
@@ -487,7 +506,7 @@
   <a href="#" class="barra-movil__tel" data-tel>Llamar</a>
 </div>
 
-<script src="main.js?v=1796819080"></script>
+<script src="main.js?v=1796819298"></script>
 <script src="assets/galaxia/galaxia.js"></script>
 <script src="formulario.js"></script>
 </body>

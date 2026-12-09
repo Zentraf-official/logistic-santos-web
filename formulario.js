@@ -14,6 +14,13 @@ const FORM_WHATSAPP = "41791267338";              // +41 79 126 73 38
 const FORM_CORREO = "info@logisticst-zurich.ch";
 const GUARDADO = "presu-borrador";
 
+const CABECERAS = {
+  es: "SOLICITUD DE PRESUPUESTO · Logistic Santos Transport",
+  de: "OFFERTENANFRAGE · Logistic Santos Transport",
+  en: "QUOTE REQUEST · Logistic Santos Transport",
+  it: "RICHIESTA DI PREVENTIVO · Logistic Santos Transport",
+};
+
 const ETIQUETAS = {
   fecha: "Fecha", sinFecha: "Franja", cpOrigen: "Sale de", cpDestino: "Llega a",
   habitaciones: "Habitaciones", piso: "Piso", ascensor: "Ascensor", extras: "Extras",
@@ -144,8 +151,9 @@ function iniciarFormulario() {
       return;
     }
 
+    const idioma = (document.documentElement.lang || "de").slice(0, 2).toLowerCase();
     const lineasTexto = [
-      "SOLICITUD DE PRESUPUESTO · Logistic Santos Transport",
+      CABECERAS[idioma] || CABECERAS.de,
       "",
       "Tipo: " + (d.tipo || "—"),
       "Fecha: " + (fechaAlDerecho(d.fecha) || d.sinFecha || "sin concretar"),

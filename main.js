@@ -9,14 +9,29 @@ const CONFIG = {
   // Mientras esté vacío, los botones llevan a la página de contacto.
   whatsapp: "41791267338",   // +41 79 126 73 38
   telefono: "+41791267338",   // el mismo número: +41 79 126 73 38
+  // el mensaje va en el idioma de la página (ver mensajeWhatsApp)
   mensaje: "Hola, me gustaría pedir presupuesto para una mudanza.",
 };
+
+/* El texto que sale ya escrito en WhatsApp, en el idioma de la página.
+   Así un cliente alemán no recibe el mensaje en español. */
+const MENSAJES = {
+  es: "Hola, me gustaría pedir presupuesto para una mudanza.",
+  de: "Hallo, ich möchte gerne eine Offerte für einen Umzug anfragen.",
+  en: "Hello, I would like to request a quote for a move.",
+  it: "Buongiorno, vorrei chiedere un preventivo per un trasloco.",
+};
+
+function mensajeWhatsApp() {
+  const idioma = (document.documentElement.lang || "de").slice(0, 2).toLowerCase();
+  return MENSAJES[idioma] || MENSAJES.de;
+}
 
 /* ─────────────────────────── enlaces de contacto ────────────────────── */
 function contacto() {
   const wa = CONFIG.whatsapp
     ? "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") +
-      "?text=" + encodeURIComponent(CONFIG.mensaje)
+      "?text=" + encodeURIComponent(mensajeWhatsApp())
     : "contacto.html";
 
   document.querySelectorAll("[data-wa]").forEach((el) => {
@@ -318,6 +333,16 @@ function selectorIdioma() {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") cerrar();
+  });
+
+  // si el visitante elige un idioma a mano, se recuerda y no se le redirige más
+  caja.querySelectorAll(".idioma__lista a").forEach((a) => {
+    a.addEventListener("click", () => {
+      try {
+        const idioma = (a.getAttribute("hreflang") || "").slice(0, 2);
+        if (idioma) localStorage.setItem("idioma", idioma);
+      } catch (e) {}
+    });
   });
 }
 
