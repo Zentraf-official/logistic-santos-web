@@ -11,7 +11,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 const FORM_WHATSAPP = "41791267338";              // +41 79 126 73 38
-const FORM_CORREO = "info@logistic-st.ch";
+const FORM_CORREO = "info@logisticst-zurich.ch";
 const GUARDADO = "presu-borrador";
 
 const ETIQUETAS = {
