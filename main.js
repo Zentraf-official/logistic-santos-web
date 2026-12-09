@@ -321,6 +321,53 @@ function selectorIdioma() {
   });
 }
 
+/* ═══════════════════ GALERÍA DE FOTOS ════════════════════════════════
+   Foto grande + tira de miniaturas. Se cambia con las flechas, con las
+   miniaturas, con las teclas y pasando el dedo en el móvil.
+   ═════════════════════════════════════════════════════════════════════ */
+function galeria() {
+  const caja = document.querySelector("[data-galeria]");
+  if (!caja) return;
+
+  const grande = caja.querySelector("[data-grande]");
+  const pie = caja.querySelector("[data-pie]");
+  const minis = [...caja.querySelectorAll(".galeria__mini")];
+  let actual = 0;
+
+  function ir(n) {
+    actual = (n + minis.length) % minis.length;
+    const mini = minis[actual];
+    grande.classList.add("cambiando");
+    setTimeout(() => {
+      grande.src = mini.dataset.foto;
+      grande.alt = mini.dataset.pie || "";
+      if (pie) pie.textContent = mini.dataset.pie || "";
+      grande.classList.remove("cambiando");
+    }, 160);
+    minis.forEach((m, i) => m.classList.toggle("activa", i === actual));
+    mini.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }
+
+  minis.forEach((m, i) => m.addEventListener("click", () => ir(i)));
+  caja.querySelectorAll("[data-ir]").forEach((b) =>
+    b.addEventListener("click", () => ir(actual + Number(b.dataset.ir)))
+  );
+  caja.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") ir(actual - 1);
+    if (e.key === "ArrowRight") ir(actual + 1);
+  });
+
+  // pasar el dedo en el móvil
+  let x0 = null;
+  caja.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  caja.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) ir(actual + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, { passive: true });
+}
+
 /* ─────────────────────────── arranque ───────────────────────────────── */
 document.addEventListener("DOMContentLoaded", () => {
   contacto();
@@ -331,6 +378,7 @@ document.addEventListener("DOMContentLoaded", () => {
   portada();
   parallaxHeroe();
   selectorIdioma();
+  galeria();
   scrollSuave();
   transicionSVG();
   entradaPortada();

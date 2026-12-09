@@ -1362,3 +1362,104 @@ body { background: var(--hueso-claro); }
   .idioma__lista { min-width: 175px; }
 }
 
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   GALERÍA · foto grande, flechas y tira de miniaturas
+   (estilo del carrusel de miniaturas de Framer)
+   ═══════════════════════════════════════════════════════════════════ */
+.sec--galeria {
+  background: var(--hueso-claro);
+  padding-bottom: clamp(60px, 7vw, 96px);   /* menos aire bajo la tira */
+}
+.sec--galeria .etq { font-size: .68rem; letter-spacing: .16em; }
+.galeria { max-width: var(--ancho); margin: 0 auto; }
+.galeria__lienzo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e9e6df;
+  border: 1px solid var(--linea-oscura);
+}
+.galeria__grande {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity .35s ease;
+}
+.galeria__grande.cambiando { opacity: 0; }
+
+.galeria__flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px; height: 46px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.5);
+  background: rgba(20,22,28,.42);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  backdrop-filter: blur(6px);
+  cursor: url("assets/cursores/mano.png") 8 0, pointer;
+  transition: background .25s, border-color .25s, transform .25s;
+}
+.galeria__flecha:hover { background: var(--vino); border-color: var(--vino); }
+.galeria__flecha--izq { left: 16px; }
+.galeria__flecha--der { right: 16px; }
+
+.galeria__pie {
+  position: absolute;
+  left: 16px; bottom: 14px;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(12,12,14,.82);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.galeria__tira {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 72px) / 10);   /* las diez caben exactas */
+  gap: 8px;
+  margin-top: 10px;
+  padding-right: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.galeria__tira::-webkit-scrollbar { display: none; }
+.galeria__mini {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e9e6df;
+  opacity: .55;
+  cursor: url("assets/cursores/mano.png") 8 0, pointer;
+  transition: opacity .25s, border-color .25s, transform .25s;
+}
+.galeria__mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.galeria__mini:hover { opacity: .85; }
+.galeria__mini.activa {
+  opacity: 1;
+  border-color: var(--oro);
+  transform: translateY(-2px);
+}
+@media (max-width: 620px) {
+  .galeria__lienzo { aspect-ratio: 4 / 3; }
+  .galeria__flecha { width: 38px; height: 38px; font-size: 1.2rem; }
+  .galeria__flecha--izq { left: 10px; }
+  .galeria__flecha--der { right: 10px; }
+  .galeria__tira { grid-auto-columns: calc((100% - 40px) / 6); }   /* en móvil, seis a la vista */
+}
