@@ -1558,3 +1558,14 @@ body { background: var(--hueso-claro); }
 @media (max-width: 620px) {
   .resena { width: 100%; padding: 20px 18px 18px; }
 }
+
+
+/* ═══════════════════ GALERÍA · 30 % más pequeña en ordenador ═══════════
+   En el móvil se queda como estaba (le va bien). Solo en pantalla ancha,
+   el carrusel ocupaba 1.308 px y se comía la sección.
+   ═════════════════════════════════════════════════════════════════════ */
+@media (min-width: 621px) {
+  .galeria { max-width: calc(var(--ancho) * 0.7); }
+  /* el titular comparte eje con el carrusel, si no queda descolgado a la izquierda */
+  .sec--galeria .sec__cab { max-width: calc(var(--ancho) * 0.7); margin-left: auto; margin-right: auto; }
+}
