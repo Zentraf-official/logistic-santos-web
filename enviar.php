@@ -112,8 +112,36 @@ ini_set("sendmail_from", $REMITENTE);
 $extra = "-f" . $REMITENTE;
 
 // ── enviar ─────────────────────────────────────────────────────────────
-$enviado = @mail($DESTINO, $asunto, $cuerpo, implode("\r\n", $cabeceras), $extra);
-if ($enviado && $COPIA !== "") { @mail($COPIA, "[copia] " . $asunto, $cuerpo, implode("\r\n", $cabeceras), $extra); }
+// mail() no respeta el remitente del sobre: Hostinger fuerza uno suyo
+// (noreply@srv…) y entonces el DMARC del dominio falla y el correo cae en
+// spam. Se llama al binario directamente, que sí acepta -f.
+function enviarPorSendmail($para, $asunto, $cuerpo, $cabeceras, $de) {
+    $mensaje  = "To: " . $para . "\r\n";
+    $mensaje .= "Subject: =?UTF-8?B?" . base64_encode($asunto) . "?=\r\n";
+    $mensaje .= "Date: " . date("r") . "\r\n";
+    $mensaje .= "Message-ID: <" . bin2hex(random_bytes(8)) . "@logisticst-zurich.ch>\r\n";
+    $mensaje .= "MIME-Version: 1.0\r\n";
+    $mensaje .= "Content-Type: text/plain; charset=UTF-8\r\n";
+    $mensaje .= "Content-Transfer-Encoding: 8bit\r\n";
+    $mensaje .= $cabeceras . "\r\n\r\n";
+    $mensaje .= $cuerpo;
+
+    $orden = "/usr/sbin/hsendmail -i -f " . escapeshellarg($de);
+    $proceso = proc_open($orden, [0 => ["pipe", "r"], 1 => ["pipe", "w"], 2 => ["pipe", "w"]], $tubos);
+    if (!is_resource($proceso)) { return false; }
+    fwrite($tubos[0], $mensaje);
+    fclose($tubos[0]);
+    $error = stream_get_contents($tubos[2]);
+    fclose($tubos[1]); fclose($tubos[2]);
+    $codigo = proc_close($proceso);
+    if ($codigo !== 0) { error_log("hsendmail devolvió " . $codigo . ": " . $error); }
+    return $codigo === 0;
+}
+
+$enviado = enviarPorSendmail($DESTINO, $asunto, $cuerpo, implode("\r\n", array_slice($cabeceras, 1)), $REMITENTE);
+if ($enviado && $COPIA !== "") {
+    enviarPorSendmail($COPIA, "[copia] " . $asunto, $cuerpo, implode("\r\n", array_slice($cabeceras, 1)), $REMITENTE);
+}
 
 if ($enviado) {
     echo json_encode(["ok" => true]);
