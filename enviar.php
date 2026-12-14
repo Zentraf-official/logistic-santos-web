@@ -108,6 +108,7 @@ $cabeceras[] = "Content-Type: text/plain; charset=UTF-8";
 $cabeceras[] = "MIME-Version: 1.0";
 $cabeceras[] = "X-Mailer: Logistic Santos Web";
 
+ini_set("sendmail_from", $REMITENTE);
 $extra = "-f" . $REMITENTE;
 
 // ── enviar ─────────────────────────────────────────────────────────────
