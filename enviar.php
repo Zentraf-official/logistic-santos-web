@@ -111,6 +111,65 @@ $cabeceras[] = "X-Mailer: Logistic Santos Web";
 ini_set("sendmail_from", $REMITENTE);
 $extra = "-f" . $REMITENTE;
 
+
+/**
+ * Envío por SMTP autenticado (smtp.hostinger.com). Es la única forma de
+ * que el correo salga con SPF y DKIM alineados y no lo manden a spam:
+ * el correo local de Hostinger fuerza un remitente de su propio dominio.
+ */
+function enviarPorSMTP($para, $asunto, $cuerpo, $cabeceras) {
+    $cfg = @include dirname(__DIR__) . "/smtp-config.php";
+    if (!is_array($cfg) || empty($cfg["usuario"])) { return false; }
+
+    $fp = @stream_socket_client("tcp://" . $cfg["host"] . ":" . $cfg["puerto"], $e, $s, 20);
+    if (!$fp) { error_log("SMTP: no conecta: $s"); return false; }
+    stream_set_timeout($fp, 20);
+
+    $di = function () use ($fp) { return fgets($fp, 512); };
+    $decir = function ($t) use ($fp) { fwrite($fp, $t . "\r\n"); };
+
+    $leer = function ($espero) use ($fp) {
+        $ultima = "";
+        while (($l = fgets($fp, 512)) !== false) {
+            $ultima = $l;
+            if (isset($l[3]) && $l[3] === " ") break;
+        }
+        return (int)substr(ltrim($ultima), 0, 3);
+    };
+
+    if ($leer(220) !== 220) { fclose($fp); return false; }
+    $decir("EHLO logisticst-zurich.ch"); $leer(250);
+    $decir("STARTTLS"); if ($leer(220) !== 220) { error_log("SMTP: STARTTLS no"); fclose($fp); return false; }
+    if (!stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) { fclose($fp); return false; }
+    $decir("EHLO logisticst-zurich.ch"); $leer(250);
+    $decir("AUTH LOGIN"); $leer(334);
+    $decir(base64_encode($cfg["usuario"])); $leer(334);
+    $decir(base64_encode($cfg["clave"])); $r = $leer(235);
+    if ($r !== 235) { error_log("SMTP: login rechazado ($r)"); fclose($fp); return false; }
+
+    $decir("MAIL FROM:<" . $cfg["remitente"] . ">"); $leer(250);
+    $decir("RCPT TO:<" . $para . ">"); $rr = $leer(250);
+    if ($rr !== 250 && $rr !== 251) { error_log("SMTP: destinatario rechazado ($rr)"); fclose($fp); return false; }
+    $decir("DATA"); $leer(354);
+
+    $mensaje  = "From: " . $cabeceras["from"] . "\r\n";
+    $mensaje .= "To: " . $para . "\r\n";
+    $mensaje .= "Subject: =?UTF-8?B?" . base64_encode($asunto) . "?=\r\n";
+    $mensaje .= "Date: " . date("r") . "\r\n";
+    $mensaje .= "Message-ID: <" . bin2hex(random_bytes(8)) . "@logisticst-zurich.ch>\r\n";
+    if (!empty($cabeceras["reply"])) { $mensaje .= "Reply-To: " . $cabeceras["reply"] . "\r\n"; }
+    $mensaje .= "MIME-Version: 1.0\r\n";
+    $mensaje .= "Content-Type: text/plain; charset=UTF-8\r\n";
+    $mensaje .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
+    $mensaje .= str_replace("\r\n.", "\r\n..", $cuerpo);
+
+    fwrite($fp, $mensaje . "\r\n.\r\n");
+    $ok = $leer(250) === 250;
+    $decir("QUIT");
+    fclose($fp);
+    return $ok;
+}
+
 // ── enviar ─────────────────────────────────────────────────────────────
 // mail() no respeta el remitente del sobre: Hostinger fuerza uno suyo
 // (noreply@srv…) y entonces el DMARC del dominio falla y el correo cae en
@@ -139,9 +198,17 @@ function enviarPorSendmail($para, $asunto, $cuerpo, $cabeceras, $de) {
 }
 
 $cabecerasLimpias = array_values(array_filter($cabeceras, fn($c) => stripos($c, "To:") !== 0));
-$enviado = enviarPorSendmail($DESTINO, $asunto, $cuerpo, implode("\r\n", $cabecerasLimpias), $REMITENTE);
+
+$cabecerasSmtp = ["from" => $NOMBRE_REMIT . " <" . $REMITENTE . ">"];
+if ($correo !== "") { $cabecerasSmtp["reply"] = $nombre . " <" . $correo . ">"; }
+
+$enviado = enviarPorSMTP($DESTINO, $asunto, $cuerpo, $cabecerasSmtp);
+if (!$enviado) {
+    $enviado = enviarPorSendmail($DESTINO, $asunto, $cuerpo, implode("\r\n", $cabecerasLimpias), $REMITENTE);
+}
 if ($enviado && $COPIA !== "") {
-    enviarPorSendmail($COPIA, "[copia] " . $asunto, $cuerpo, implode("\r\n", $cabecerasLimpias), $REMITENTE);
+    $copia = enviarPorSMTP($COPIA, "[copia] " . $asunto, $cuerpo, $cabecerasSmtp);
+    if (!$copia) { enviarPorSendmail($COPIA, "[copia] " . $asunto, $cuerpo, implode("\r\n", $cabecerasLimpias), $REMITENTE); }
 }
 
 if ($enviado) {
