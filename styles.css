@@ -1494,3 +1494,67 @@ body { background: var(--hueso-claro); }
   /* que la barra fija de abajo no tape el final del contenido */
   main { padding-bottom: 76px; }
 }
+
+/* ═══════════════════ RESEÑAS DE GOOGLE ═══════════════════════════════
+   Cinco reseñas reales de la ficha de Google. Si se cambian por otras,
+   hay que cambiarlas también en los otros tres idiomas.
+   ═════════════════════════════════════════════════════════════════════ */
+.sec--resenas { background: var(--hueso-claro); }
+.sec--resenas .sec__cab { margin-bottom: clamp(24px, 3vw, 36px); }
+
+.resenas__nota {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin: 14px 0 0; font-size: .95rem; color: var(--tinta-suave);
+}
+.resenas__nota-estrellas { color: var(--oro); letter-spacing: 3px; font-size: 1.35rem; }
+
+.resenas {
+  --sep: clamp(16px, 1.6vw, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;   /* así las dos últimas quedan centradas, no colgando */
+  gap: var(--sep);
+}
+.resena { width: calc((100% - 2 * var(--sep)) / 3); }
+
+.resena {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 24px 22px 20px;
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 2px;
+}
+
+
+.resena__estrellas { color: var(--oro); letter-spacing: 3px; font-size: 1rem; line-height: 1; }
+
+.resena__texto {
+  margin: 0; font-size: .95rem; line-height: 1.55;
+  color: var(--tinta); flex: 1;
+  hyphens: manual;
+}
+
+.resena__autor { display: flex; align-items: center; gap: 12px; margin: 0; }
+.resena__inicial {
+  width: 38px; height: 38px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--vino); color: #fff;
+  font-family: var(--grot); font-size: .95rem; font-weight: 600;
+}
+.resena__autor b { display: block; font-size: .9rem; letter-spacing: -.01em; }
+.resena__autor small { display: block; font-size: .78rem; color: var(--tinta-suave); margin-top: 2px; }
+
+.resenas__pie {
+  margin: clamp(20px, 2.4vw, 28px) 0 0;
+  font-size: .86rem; color: var(--tinta-suave);
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+}
+
+@media (max-width: 900px) {
+  .resenas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  
+}
+@media (max-width: 620px) {
+  .resena { width: 100%; padding: 20px 18px 18px; }
+}

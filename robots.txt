@@ -1,0 +1,5 @@
+# Logistic Santos Transport · logisticst-zurich.ch
+User-agent: *
+Allow: /
+
+Sitemap: https://logisticst-zurich.ch/sitemap.xml
