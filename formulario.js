@@ -14,6 +14,13 @@ const FORM_WHATSAPP = "41791267338";              // +41 79 126 73 38
 const FORM_CORREO = "info@logisticst-zurich.ch";
 const GUARDADO = "presu-borrador";
 
+/** A dónde se envían los formularios. En la web publicada, /enviar.php del mismo dominio. */
+function endpoint() {
+  return location.hostname.includes("github.io")
+    ? "https://logisticst-zurich.ch/enviar.php"
+    : "/enviar.php";
+}
+
 const CABECERAS = {
   es: "SOLICITUD DE PRESUPUESTO · Logistic Santos Transport",
   de: "OFFERTENANFRAGE · Logistic Santos Transport",
@@ -173,6 +180,27 @@ function iniciarFormulario() {
     form.hidden = true;
     fin.hidden = false;
 
+    // se manda al buzón de la empresa
+    const enviar = bEnviar.closest(".presu__fin")?.querySelector(".presu__aviso");
+    if (enviar) { enviar.textContent = "Enviando…"; enviar.hidden = false; }
+    fetch(endpoint(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        origen: "presupuesto", tipo: d.tipo || "", nombre: d.nombre,
+        telefono: d.telefono, email: d.email || "", mensaje: lineasTexto, web: "",
+      }),
+    })
+      .then((r) => r.json())
+      .then((res) => {
+        if (enviar) {
+          enviar.textContent = res.ok
+            ? "✅ Recibido. Te contestamos el mismo día laborable."
+            : (res.error || "No se pudo enviar.");
+        }
+      })
+      .catch(() => { if (enviar) enviar.textContent = "No se pudo enviar. Escríbenos por WhatsApp."; });
+
     const texto = encodeURIComponent(lineasTexto);
     if (FORM_WHATSAPP) {
       bEnviar.href = "https://wa.me/" + FORM_WHATSAPP.replace(/\D/g, "") + "?text=" + texto;
@@ -211,4 +239,69 @@ function iniciarFormulario() {
   ir(1);
 }
 
+/* ═══════════════════ FORMULARIO DE CONTACTO ═══════════════════════════
+   El de la página de contacto. Antes usaba mailto: (abría el programa de
+   correo del visitante). Ahora manda los datos al buzón de la empresa.
+   ═════════════════════════════════════════════════════════════════════ */
+function contactoForm() {
+  const form = document.querySelector("[data-contacto]");
+  if (!form) return;
+  const aviso = form.querySelector(".form__aviso");
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(form).entries());
+    const nombre = (d.Nombre || "").trim();
+    const contacto = (d.Contacto || "").trim();
+
+    if (!nombre || !contacto) {
+      if (aviso) { aviso.textContent = "Falta tu nombre o cómo llamarte."; aviso.hidden = false; }
+      return;
+    }
+
+    const mensaje = [
+      "CONTACTO DESDE LA WEB",
+      "",
+      "Nombre: " + nombre,
+      "Teléfono o correo: " + contacto,
+      "Desde: " + (d.Desde || "—"),
+      "Hasta: " + (d.Hasta || "—"),
+      "Fecha: " + (d.Fecha || "—"),
+      "",
+      "Qué hay que mover:",
+      (d.Detalle || "—"),
+    ].join("\n");
+
+    const boton = form.querySelector('button[type="submit"]');
+    if (boton) boton.disabled = true;
+    if (aviso) { aviso.textContent = "Enviando…"; aviso.hidden = false; }
+
+    const correo = /@/.test(contacto) ? contacto : "";
+    fetch(endpoint(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        origen: "contacto", tipo: "contacto", nombre,
+        telefono: /@/.test(contacto) ? "" : contacto, email: correo,
+        mensaje, web: (d.web || ""),
+      }),
+    })
+      .then((r) => r.json())
+      .then((res) => {
+        if (boton) boton.disabled = false;
+        if (!res.ok) {
+          if (aviso) { aviso.textContent = res.error || "No se pudo enviar."; aviso.hidden = false; }
+          return;
+        }
+        form.reset();
+        if (aviso) { aviso.textContent = "✅ Recibido. Te contestamos el mismo día laborable."; aviso.hidden = false; }
+      })
+      .catch(() => {
+        if (boton) boton.disabled = false;
+        if (aviso) { aviso.textContent = "No se pudo enviar. Prueba por WhatsApp o llámanos."; aviso.hidden = false; }
+      });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", iniciarFormulario);
+document.addEventListener("DOMContentLoaded", contactoForm);
