@@ -126,7 +126,7 @@ function enviarPorSendmail($para, $asunto, $cuerpo, $cabeceras, $de) {
     $mensaje .= $cabeceras . "\r\n\r\n";
     $mensaje .= $cuerpo;
 
-    $orden = "/usr/sbin/hsendmail -i -f " . escapeshellarg($de);
+    $orden = "/usr/sbin/hsendmail -t -i -f " . escapeshellarg($de);
     $proceso = proc_open($orden, [0 => ["pipe", "r"], 1 => ["pipe", "w"], 2 => ["pipe", "w"]], $tubos);
     if (!is_resource($proceso)) { return false; }
     fwrite($tubos[0], $mensaje);
@@ -138,9 +138,10 @@ function enviarPorSendmail($para, $asunto, $cuerpo, $cabeceras, $de) {
     return $codigo === 0;
 }
 
-$enviado = enviarPorSendmail($DESTINO, $asunto, $cuerpo, implode("\r\n", array_slice($cabeceras, 1)), $REMITENTE);
+$cabecerasLimpias = array_values(array_filter($cabeceras, fn($c) => stripos($c, "To:") !== 0));
+$enviado = enviarPorSendmail($DESTINO, $asunto, $cuerpo, implode("\r\n", $cabecerasLimpias), $REMITENTE);
 if ($enviado && $COPIA !== "") {
-    enviarPorSendmail($COPIA, "[copia] " . $asunto, $cuerpo, implode("\r\n", array_slice($cabeceras, 1)), $REMITENTE);
+    enviarPorSendmail($COPIA, "[copia] " . $asunto, $cuerpo, implode("\r\n", $cabecerasLimpias), $REMITENTE);
 }
 
 if ($enviado) {
