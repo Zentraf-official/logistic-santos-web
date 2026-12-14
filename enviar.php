@@ -42,10 +42,16 @@ $datos = json_decode($crudo, true);
 if (!is_array($datos)) { $datos = $_POST; }
 
 /** Limpia un campo: quita saltos de línea (evita inyección de cabeceras) y recorta. */
-function campo($d, $clave, $largo = 200) {
+function campo($d, $clave, $largo = 200, $saltos = false) {
     $v = isset($d[$clave]) ? $d[$clave] : "";
     if (is_array($v)) { $v = implode(", ", $v); }
-    $v = str_replace(["\r", "\n", "%0a", "%0d"], " ", (string)$v);
+    $v = (string)$v;
+    if (!$saltos) {
+        // en cabeceras y campos de una línea: fuera los saltos (evita inyección)
+        $v = str_replace(["\r", "\n", "%0a", "%0d"], " ", $v);
+    } else {
+        $v = str_replace(["\r\n", "\r"], "\n", $v);
+    }
     return trim(mb_substr($v, 0, $largo));
 }
 
@@ -54,7 +60,7 @@ $nombre   = campo($datos, "nombre", 120);
 $telefono = campo($datos, "telefono", 60);
 $correo   = campo($datos, "email", 160);
 $origen   = campo($datos, "origen", 40);       // «presupuesto» o «contacto»
-$mensaje  = campo($datos, "mensaje", 6000);    // el resumen ya montado
+$mensaje  = campo($datos, "mensaje", 6000, true);   // el resumen ya montado (con saltos de línea)
 $trampa   = campo($datos, "web", 100);         // honeypot: debe venir vacío
 
 // ── validación ─────────────────────────────────────────────────────────
