@@ -1,2 +1,23 @@
-# Logistic Santos Transport
+# ───────────────────────────────────────────────────────────────────────
+#  Logistic Santos Transport · logisticst-zurich.ch
+#  Direcciones limpias: /servicios  (y no /servicios.html), / (y no
+#  /index.html). Las direcciones viejas redirigen con 301 para no
+#  romper enlaces ni perder lo que Google ya conoce.
+# ───────────────────────────────────────────────────────────────────────
+RewriteEngine On
+
+# 1 · las portadas: /index.html → /   y   /de/index.html → /de/
+RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[\s?] [NC]
+RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+
+# 2 · cualquier página con .html → sin extensión
+RewriteCond %{THE_REQUEST} \s/+[^?\s]*\.html[\s?] [NC]
+RewriteRule ^(.+)\.html$ /$1 [R=301,L]
+
+# 3 · servir las páginas sin extensión
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
+
 ErrorDocument 404 /404.html

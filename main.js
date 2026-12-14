@@ -32,14 +32,14 @@ function contacto() {
   const wa = CONFIG.whatsapp
     ? "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") +
       "?text=" + encodeURIComponent(mensajeWhatsApp())
-    : "contacto.html";
+    : "contacto";
 
   document.querySelectorAll("[data-wa]").forEach((el) => {
     el.href = wa;
     if (CONFIG.whatsapp) { el.target = "_blank"; el.rel = "noopener"; }
   });
   document.querySelectorAll("[data-tel]").forEach((el) => {
-    el.href = CONFIG.telefono ? "tel:" + CONFIG.telefono : "contacto.html";
+    el.href = CONFIG.telefono ? "tel:" + CONFIG.telefono : "contacto";
   });
 }
 

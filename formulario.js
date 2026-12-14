@@ -206,7 +206,7 @@ function iniciarFormulario() {
       bEnviar.href = "https://wa.me/" + FORM_WHATSAPP.replace(/\D/g, "") + "?text=" + texto;
       bEnviar.target = "_blank";
     } else {
-      bEnviar.href = "contacto.html";
+      bEnviar.href = "contacto";
       bEnviar.title = "Pendiente del número de WhatsApp del cliente";
     }
 
