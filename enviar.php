@@ -19,7 +19,7 @@
 // ── configuración ──────────────────────────────────────────────────────
 $DESTINO      = "info@logisticst-zurich.ch";
 $COPIA        = "info@zentraf.ch";      // copia oculta, para comprobar la entrega
-$REMITENTE    = "web@logisticst-zurich.ch";
+$REMITENTE    = "info@zentraf.ch";        // cuenta real: SPF y DKIM alineados
 $NOMBRE_REMIT = "Logistic Santos Transport";
 $ASUNTO_BASE  = "Web · Logistic Santos Transport";
 
