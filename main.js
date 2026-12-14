@@ -393,6 +393,50 @@ function galeria() {
   }, { passive: true });
 }
 
+/* ──────────────── comparador «antes / después» (cocina) ───────────────
+   Se arrastra la línea, se pincha en cualquier punto, o se mueve con las
+   flechas del teclado. En táctil se puede seguir bajando la página: solo
+   se agarra el movimiento horizontal (touch-action: pan-y en el CSS).
+   ═════════════════════════════════════════════════════════════════════ */
+function comparador() {
+  document.querySelectorAll("[data-comparador]").forEach((caja) => {
+    const marco = caja.querySelector(".comparador__marco");
+    if (!marco) return;
+    let arrastrando = false;
+
+    const poner = (x) => {
+      const r = marco.getBoundingClientRect();
+      if (!r.width) return;
+      const pct = Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100));
+      marco.style.setProperty("--pos", pct + "%");
+      marco.setAttribute("aria-valuenow", Math.round(pct));
+    };
+
+    marco.addEventListener("pointerdown", (e) => {
+      arrastrando = true;
+      marco.setPointerCapture?.(e.pointerId);
+      poner(e.clientX);
+      e.preventDefault();
+    });
+    marco.addEventListener("pointermove", (e) => { if (arrastrando) poner(e.clientX); });
+    const soltar = () => { arrastrando = false; };
+    marco.addEventListener("pointerup", soltar);
+    marco.addEventListener("pointercancel", soltar);
+    marco.addEventListener("lostpointercapture", soltar);
+
+    marco.addEventListener("keydown", (e) => {
+      const actual = parseFloat(getComputedStyle(marco).getPropertyValue("--pos")) || 50;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        const paso = e.shiftKey ? 10 : 3;
+        const nuevo = Math.min(100, Math.max(0, actual + (e.key === "ArrowRight" ? paso : -paso)));
+        marco.style.setProperty("--pos", nuevo + "%");
+        marco.setAttribute("aria-valuenow", Math.round(nuevo));
+      }
+    });
+  });
+}
+
 /* ─────────────────────────── arranque ───────────────────────────────── */
 document.addEventListener("DOMContentLoaded", () => {
   contacto();
@@ -404,6 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
   parallaxHeroe();
   selectorIdioma();
   galeria();
+  comparador();
   scrollSuave();
   transicionSVG();
   entradaPortada();

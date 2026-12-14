@@ -1569,3 +1569,66 @@ body { background: var(--hueso-claro); }
   /* el titular comparte eje con el carrusel, si no queda descolgado a la izquierda */
   .sec--galeria .sec__cab { max-width: calc(var(--ancho) * 0.7); margin-left: auto; margin-right: auto; }
 }
+
+/* ═══════════════ COMPARADOR «ANTES / DESPUÉS» · cocina ═══════════════
+   Sustituye al antiguo marcador gris de la página de servicios.
+   Las dos fotos van en COLOR: no se aplica el gris que trae el componente
+   original de 21st.dev.
+   ═════════════════════════════════════════════════════════════════════ */
+.comparador { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.comparador__titulo {
+  margin: 0; font-family: var(--mono); font-size: .72rem;
+  letter-spacing: .15em; text-transform: uppercase; color: var(--vino);
+}
+.comparador__marco {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--linea-oscura);
+  background: #e9e6df;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.comparador__foto {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  pointer-events: none;
+}
+.comparador__capa { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
+.comparador__linea {
+  position: absolute; top: 0; bottom: 0; left: var(--pos, 50%);
+  width: 2px; margin-left: -1px; background: #fff;
+  box-shadow: 0 0 14px rgba(0,0,0,.45);
+  pointer-events: none;
+}
+.comparador__asa {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #fff; color: var(--vino);
+  display: grid; place-items: center;
+  border: 1px solid rgba(0,0,0,.12);
+  box-shadow: 0 4px 18px rgba(0,0,0,.25);
+}
+.comparador__asa svg { width: 20px; height: 20px; }
+.comparador__etq {
+  position: absolute; top: 14px;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(20, 20, 24, .55); color: #fff;
+  font-family: var(--mono); font-size: .62rem;
+  letter-spacing: .12em; text-transform: uppercase;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.comparador__etq--a { left: 14px; }
+.comparador__etq--b { right: 14px; }
+
+@media (max-width: 620px) {
+  .comparador__asa { width: 38px; height: 38px; }
+  .comparador__etq { top: 10px; font-size: .58rem; padding: 5px 10px; }
+  .comparador__etq--a { left: 10px; }
+  .comparador__etq--b { right: 10px; }
+}
